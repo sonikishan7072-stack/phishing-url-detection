@@ -90,7 +90,6 @@ Open the printed URL → paste a URL → **Scan URL**.
 | `/scan?id=...` | Shared-scan view opened from a copied share link |
 | `/bulk` | Bulk scanner — CSV upload / pasted list, progress, CSV + JSON reports |
 | `/analytics` | Analytics dashboard — totals, verdict ratios, top domains, confidence |
-| `/auth` | Template sign-in (kept for later versions; not required) |
 
 ## 📦 Convex API surface
 
@@ -140,7 +139,7 @@ Shared by the web app and the Chrome extension:
 ```
 src/
   convex/
-    schema.ts      # scans table (+ auth tables)
+    schema.ts      # scans table
     features.ts    # 30-signal extractor + inference engine
     scan.ts        # performScan pipeline, scanUrl, getRecentScans,
                    # getScanById (share links), getAnalytics

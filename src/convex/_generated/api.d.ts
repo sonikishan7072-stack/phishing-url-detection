@@ -8,12 +8,9 @@
  * @module
  */
 
-import type * as auth from "../auth.js";
-import type * as auth_emailOtp from "../auth/emailOtp.js";
 import type * as features from "../features.js";
 import type * as http from "../http.js";
 import type * as scan from "../scan.js";
-import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -22,12 +19,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  auth: typeof auth;
-  "auth/emailOtp": typeof auth_emailOtp;
   features: typeof features;
   http: typeof http;
   scan: typeof scan;
-  users: typeof users;
 }>;
 
 /**
