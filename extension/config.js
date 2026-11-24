@@ -10,5 +10,5 @@
 // You can also override PHISHGUARD_API_URL later from the popup's settings
 // (it is stored in chrome.storage.sync).
 
-const PHISHGUARD_API_URL = "https://REPLACE-WITH-YOUR-CONVEX-SITE.convex.site";
-const PHISHGUARD_WEB_URL = ""; // e.g. "https://your-app.example"
+const PHISHGUARD_API_URL = "https://coordinated-gopher-124.convex.site";
+const PHISHGUARD_WEB_URL = "https://phishing-url-detection-theta.vercel.app";
