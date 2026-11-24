@@ -1,7 +1,6 @@
 .env.local
 node_modules
 dist
-src/convex/_generated
 
 # build / preview artifacts
 isolate
