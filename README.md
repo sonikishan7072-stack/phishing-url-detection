@@ -6,7 +6,7 @@ Malicious** verdict with a confidence score, an animated threat gauge, and a
 full breakdown of the 30+ signals that influenced the decision.
 
 > **Heads:** **Kishan Soni** & **Nitin Pathak** · **Team:** **Parth Singh**,
-> **Priya Singh**, **Shivam Yadav** — a student project.
+> **Priya Singh**, **Vikash Yadav** — a student project.
 >
 > **Scope:** single-URL scanning, shareable result links, session history,
 > bulk CSV scanning, the analytics dashboard, the public REST API and the
@@ -185,7 +185,7 @@ PhishGuard is built by a student team, led by two project heads:
 | --- | --- | --- |
 | **PS** | **Parth Singh** | Team member |
 | **PS** | **Priya Singh** | Team member |
-| **SY** | **Shivam Yadav** | Team member |
+| **SY** | **Vikash Yadav** | Team member |
 
 Built as the live demo companion to the **"Phishing URL Detection Using Machine
 Learning"** academic project. All code, design and documentation by the team
