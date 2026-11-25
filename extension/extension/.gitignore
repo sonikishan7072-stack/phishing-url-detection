@@ -1,0 +1,13 @@
+.env.local
+node_modules
+dist
+
+# build / preview artifacts
+isolate
+*.zip
+*.log
+
+# editor & OS files
+.DS_Store
+Thumbs.db
+*.swp

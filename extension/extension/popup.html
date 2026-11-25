@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhishGuard</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="pg-header">
+      <div class="pg-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5l8-3z"
+            fill="none"
+            stroke="#00e5ff"
+            stroke-width="2"
+          />
+          <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#00e5ff" stroke-width="2" />
+        </svg>
+      </div>
+      <div>
+        <h1>PhishGuard</h1>
+        <p>phishing URL detection · ML demo</p>
+      </div>
+      <button id="settings-toggle" class="pg-icon-btn" title="Settings" aria-label="Settings">
+        ⚙
+      </button>
+    </header>
+
+    <main id="scan-view">
+      <div class="pg-input-row">
+        <input
+          id="url-input"
+          type="text"
+          placeholder="https://suspicious-link.example/login"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <button id="scan-btn" class="pg-scan-btn">Scan</button>
+      </div>
+
+      <div class="pg-examples">
+        <span>Try:</span>
+        <button data-example="https://www.google.com">google.com</button>
+        <button data-example="http://paypal.com.verify-login.support-account.xyz/secure/login">
+          paypal spoof
+        </button>
+        <button data-example="https://bit.ly/3xPh1sh">bit.ly</button>
+      </div>
+
+      <div id="status" class="pg-status hidden"></div>
+
+      <div id="result" class="hidden"></div>
+    </main>
+
+    <section id="settings-view" class="hidden">
+      <label class="pg-field">
+        <span>API base URL</span>
+        <input id="api-url" type="url" placeholder="https://your-project.convex.site" />
+      </label>
+      <button id="save-settings" class="pg-scan-btn pg-full">Save</button>
+      <p id="settings-note" class="pg-note"></p>
+    </section>
+
+    <footer class="pg-footer">
+      <a id="open-web" href="#" target="_blank" rel="noopener" class="hidden">
+        Open in PhishGuard →
+      </a>
+      <span>scans hit the shared <code>/api/scan</code> endpoint</span>
+      <span class="pg-credit">Kishan Soni &amp; Nitin Pathak · Parth Singh, Priya Singh, Shivam Yadav</span>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
