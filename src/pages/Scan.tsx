@@ -324,7 +324,7 @@ export default function Scan() {
           Heads: Kishan Soni &amp; Nitin Pathak
         </p>
         <p className="text-center font-mono text-[11px] text-muted-foreground">
-          Team: Parth Singh, Priya Singh, Shivam Yadav
+          Team: Parth Singh, Priya Singh, Vikash Yadav
         </p>
       </footer>
     </div>

@@ -73,7 +73,7 @@ const HEADS = [
 const TEAM_MEMBERS = [
   { name: "Parth Singh", initials: "PS" },
   { name: "Priya Singh", initials: "PS" },
-  { name: "Shivam Yadav", initials: "SY" },
+  { name: "Vikash Yadav", initials: "SY" },
 ];
 
 const SIGNALS = [
@@ -625,7 +625,7 @@ export default function Landing() {
 
           <p className="mx-auto mt-8 max-w-2xl text-center font-mono text-[11px] leading-relaxed text-muted-foreground">
             Heads · Kishan Soni &amp; Nitin Pathak · Team · Parth Singh,
-            Priya Singh &amp; Shivam Yadav · academic project on phishing URL
+            Priya Singh &amp; Vikash Yadav · academic project on phishing URL
             detection using machine learning
           </p>
         </section>
@@ -669,7 +669,7 @@ export default function Landing() {
                 Heads: Kishan Soni &amp; Nitin Pathak
               </p>
               <p className="font-mono text-[10px] text-muted-foreground">
-                Team: Parth Singh, Priya Singh, Shivam Yadav
+                Team: Parth Singh, Priya Singh, Vikash Yadav
               </p>
             </div>
           </div>
