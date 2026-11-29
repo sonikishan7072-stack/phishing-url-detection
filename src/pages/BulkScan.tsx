@@ -520,9 +520,9 @@ export default function BulkScan() {
                             score{" "}
                             <span
                               className={
-                                row.scan.threatScore >= 58
+                                row.scan.threatScore >= 60
                                   ? "font-semibold text-red-400"
-                                  : row.scan.threatScore >= 40
+                                  : row.scan.threatScore >= 30
                                     ? "font-semibold text-warning"
                                     : "font-semibold text-safe"
                               }
