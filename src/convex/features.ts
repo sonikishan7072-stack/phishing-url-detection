@@ -89,7 +89,7 @@ const BRANDS = [
   { brand: "PayPal", keyword: "paypal", official: ["paypal.com"] },
   { brand: "Apple", keyword: "appleid", official: ["apple.com", "icloud.com"] },
   { brand: "Microsoft", keyword: "microsoft", official: ["microsoft.com", "microsoftonline.com"] },
-  { brand: "Google", keyword: "google", official: ["google.com", "googleusercontent.com", "gmail.com"] },
+  { brand: "Google", keyword: "google", official: ["google.com", "google.co.in", "googleusercontent.com", "gmail.com"] },
   { brand: "Amazon", keyword: "amazon", official: ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.in"] },
   { brand: "Netflix", keyword: "netflix", official: ["netflix.com"] },
   { brand: "Facebook", keyword: "facebook", official: ["facebook.com", "fb.com"] },
@@ -143,16 +143,9 @@ function registrableDomain(hostname: string): string | null {
   const labels = bare.split(".");
   if (labels.length <= 2) return hostname;
   const tld = labels[labels.length - 1];
-  const multiLabel = new Set([
-    "uk", "au", "jp", "br", "cn", "in", "nz", "za", "kr", "sg", "my", "ph",
-    "id", "th", "vn", "hk", "tw", "co", "com", "net", "org", "gov", "edu",
-    "mil", "ac",
-  ]);
-  if (multiLabel.has(tld) && labels.length >= 3) {
-    const candidate = labels.slice(-3).join(".");
-    return candidate.includes(".") ? candidate : null;
-  }
-  return labels.slice(-2).join(".");
+  const second = new Set(["co", "com", "net", "org", "gov", "edu", "ac"]);
+  const n = tld.length === 2 && second.has(labels[labels.length - 2]) ? 3 : 2;
+  return labels.slice(-n).join(".");
 }
 
 function parseTarget(raw: string): ParsedTarget {
@@ -356,22 +349,27 @@ function extractLexicalFeatures(p: ParsedTarget): Feature[] {
 
   // 15. Brand impersonation - FIXED: no impersonation = 0
   let impersonated: string | null = null;
+  let lookalike = false;
+  // Catch digit-for-letter spoofs such as paypa1 or g00gle.
+  const normalized = lower.replace(/1/g, "l").replace(/0/g, "o");
+  // Short keywords ("ups", "citi") must be a whole word, not part of "startups".
+  const mentions = (host: string, k: string) =>
+    k.length <= 4 ? host.split(/[.-]/).includes(k) : host.includes(k);
   for (const b of BRANDS) {
-    if (lower.includes(b.keyword)) {
-      const isOfficial = b.official.some(
-        (d) => p.domain === d || lower === d || lower.endsWith(`.${d}`),
-      );
-      if (!isOfficial) {
-        impersonated = `${b.brand} (official domain: ${b.official[0]})`;
-        break;
-      }
+    const exact = mentions(lower, b.keyword);
+    if (!exact && !mentions(normalized, b.keyword)) continue;
+    const isOfficial = b.official.some((d) => lower === d || lower.endsWith(`.${d}`));
+    if (!isOfficial) {
+      impersonated = `${b.brand} (official domain: ${b.official[0]})`;
+      lookalike = !exact;
+      break;
     }
   }
   out.push(feat(
     "brand_impersonation", "Brand impersonation", "address",
     impersonated ? -1 : 0,
     impersonated ? `The URL tries to imitate ${impersonated}.` : "No known brand being impersonated.",
-    2,
+    lookalike ? 4 : 2,
   ));
 
   // 16. Punycode/hex - FIXED: no encoding = 0
@@ -398,15 +396,13 @@ function extractLexicalFeatures(p: ParsedTarget): Feature[] {
 function infer(features: Feature[]): InferenceResult {
   const evaluated = features.length;
   const flagged = features.filter((f) => f.value < 0).length;
-  const sum = features.reduce((acc, f) => acc + f.weight * f.value, 0);
-  const maxAbs = features.reduce((acc, f) => acc + f.weight, 0) || 1;
-  const signal = Math.abs(sum) / maxAbs;
-  const raw = 50 - 50 * (sum / maxAbs);
-  const threatScore = Math.max(0, Math.min(100, Math.round(raw)));
+  const risk = features.reduce((acc, f) => acc + (f.value < 0 ? f.weight : 0), 0);
+  const threatScore = Math.round(100 * (1 - Math.exp(-risk / 8)));
   let verdict: InferenceResult["verdict"];
-  if (threatScore >= 58) verdict = "malicious";
-  else if (threatScore >= 40) verdict = "suspicious";
+  if (threatScore >= 60) verdict = "malicious";
+  else if (threatScore >= 30) verdict = "suspicious";
   else verdict = "safe";
+  const signal = Math.abs(threatScore - 50) / 50;
   const coverage = evaluated / TOTAL_FEATURES;
   let confidence = 50 + 50 * signal;
   confidence *= 0.8 + 0.2 * Math.min(1, coverage);
@@ -476,36 +472,66 @@ function extractDomainFeatures(info: DomainInfo): Feature[] {
   return out;
 }
 
-// Content feature extraction (simplified)
+// Content feature extraction (regex checks on the fetched HTML)
 function extractContentFeatures(
   html: string,
   url: string,
   bait: string | null,
 ): Feature[] {
   const out: Feature[] = [];
-  // Simplified content checks - in real code these parse HTML
-  // All FIXED: no suspicious content = 0
-  out.push(feat("iframe", "Hidden iframes", "content", 0, "No suspicious iframe patterns detected in page content.", 2));
-  out.push(feat("form_submitting_to_email", "Forms to email", "content", 0, "No forms submitting to email addresses detected.", 2));
-  out.push(feat("password_field", "Password fields", "content", 0, "No suspicious password field patterns detected.", 2));
-  out.push(feat("meta_refresh", "Meta refresh redirects", "content", 0, "No meta refresh redirects detected.", 2));
-  out.push(feat("disabled_right_click", "Right-click disabled", "content", 0, "Right-click not disabled on page.", 1));
-  out.push(feat("popup_scripts", "Popup scripts", "content", 0, "No popup script patterns detected.", 2));
-  out.push(feat("javascript_links", "JavaScript links", "content", 0, "No javascript: links detected.", 2));
-  out.push(feat("sfh_external", "External form actions", "content", 0, "No suspicious external form actions detected.", 2));
-  out.push(feat("favicon_external", "External favicon", "content", 0, "No external favicon loading detected.", 1));
+  const page = new URL(url);
+  const siteOf = (host: string) => registrableDomain(host.toLowerCase());
+  const isExternal = (link: string) => {
+    try {
+      const u = new URL(link, url);
+      return u.protocol.startsWith("http") && siteOf(u.hostname) !== siteOf(page.hostname);
+    } catch {
+      return false;
+    }
+  };
+  const tags = (name: string) => html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) ?? [];
+  const attr = (tag: string, name: string) =>
+    new RegExp(`\\s${name}\\s*=\\s*["']?([^"'\\s>]*)`, "i").exec(tag)?.[1] ?? "";
+  const check = (key: string, name: string, bad: boolean, found: string, clean: string, weight: number) =>
+    out.push(feat(key, name, "content", bad ? -1 : 0, bad ? found : clean, weight));
+
+  const forms = tags("form");
+  const actions = forms.map((t) => attr(t, "action"));
+  const externalAction = actions.some((a) => a !== "" && isExternal(a));
+  const hasPassword = tags("input").some((t) => attr(t, "type").toLowerCase() === "password");
+
+  check("iframe", "Hidden iframes",
+    tags("iframe").some((t) => /display\s*:\s*none|visibility\s*:\s*hidden|(width|height)\s*=\s*["']?0\b/i.test(t)),
+    "Page contains a hidden iframe.", "No hidden iframes found.", 2);
+  check("form_submitting_to_email", "Forms to email",
+    actions.some((a) => a.toLowerCase().startsWith("mailto:")),
+    "A form sends data to an email address.", "No forms submitting to email.", 3);
+  check("password_field", "Password fields",
+    hasPassword && (page.protocol === "http:" || externalAction),
+    "Password is collected over HTTP or on a page that posts to another domain.", "No risky password field found.", 3);
+  check("meta_refresh", "Meta refresh redirects",
+    tags("meta").some((t) => attr(t, "http-equiv").toLowerCase() === "refresh" && /url\s*=/i.test(t)),
+    "Page redirects using meta refresh.", "No meta refresh redirect found.", 2);
+  check("disabled_right_click", "Right-click disabled",
+    /oncontextmenu\s*=\s*["']?\s*return\s+false|event\.button\s*===?\s*2/i.test(html),
+    "Page tries to disable right-click.", "No right-click blocking found.", 1);
+  check("popup_scripts", "Popup scripts",
+    /\b(window\.open|prompt)\s*\(/i.test(html),
+    "Page script can open popups or prompts.", "No popup calls found.", 1);
+  check("javascript_links", "JavaScript links",
+    (html.match(/href\s*=\s*["']\s*javascript:/gi) ?? []).length >= 3,
+    "Several links run JavaScript instead of opening a page.", "Few or no javascript: links.", 1);
+  check("sfh_external", "External form actions",
+    externalAction,
+    "A form submits to a different domain.", "No form submits to another domain.", 2);
+  check("favicon_external", "External favicon",
+    tags("link").some((t) => /rel\s*=\s*["']?(shortcut )?icon/i.test(t) && isExternal(attr(t, "href"))),
+    "Favicon is loaded from another domain.", "No external favicon found.", 1);
+
   if (bait) {
-    const titleKeywordHits = SUSPICIOUS_KEYWORDS.filter((k) =>
-      bait.toLowerCase().includes(k),
-    );
-    out.push(feat(
-      "title_keywords", "Title bait phrases", "content",
-      titleKeywordHits.length > 0 ? -1 : 0,
-      titleKeywordHits.length > 0
-        ? `Title contains: ${titleKeywordHits.slice(0, 3).join(", ")}`
-        : "No phishing bait phrases in page title.",
-      2,
-    ));
+    const hits = SUSPICIOUS_KEYWORDS.filter((k) => bait.toLowerCase().includes(k));
+    check("title_keywords", "Title bait phrases", hits.length > 0,
+      `Title contains: ${hits.slice(0, 3).join(", ")}`, "No phishing bait phrases in page title.", 2);
   }
   return out;
 }
