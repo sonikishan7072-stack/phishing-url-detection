@@ -25,14 +25,14 @@ function arcPath(fromDeg: number, toDeg: number) {
 }
 
 const ZONES = [
-  { color: GREEN, from: 180, to: 108, label: "Safe" },
-  { color: AMBER, from: 108, to: 75.6, label: "Suspicious" },
-  { color: RED, from: 75.6, to: 0, label: "Malicious" },
+  { color: GREEN, from: 180, to: 126, label: "Safe" },
+  { color: AMBER, from: 126, to: 72, label: "Suspicious" },
+  { color: RED, from: 72, to: 0, label: "Malicious" },
 ];
 
 function zoneFor(score: number): string {
-  if (score < 40) return GREEN;
-  if (score < 58) return AMBER;
+  if (score < 30) return GREEN;
+  if (score < 60) return AMBER;
   return RED;
 }
 
@@ -69,7 +69,7 @@ export function ThreatGauge({
 
   const activeZone = zoneFor(score);
   const verdictWord =
-    score < 40 ? "SAFE" : score < 58 ? "SUSPICIOUS" : "MALICIOUS";
+    score < 30 ? "SAFE" : score < 60 ? "SUSPICIOUS" : "MALICIOUS";
   const verdictColor = activeZone;
 
   const height = Math.round(size * (132 / 220));
